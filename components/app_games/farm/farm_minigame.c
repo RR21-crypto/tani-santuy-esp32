@@ -16,6 +16,8 @@
 #include "esp_heap_caps.h"
 #include "esp_random.h"
 #include "esp_timer.h"
+#include "ui/quick_panel.h"
+#include "ui/recents.h"
 #include "ui/ui_fonts.h"
 #include "farm_mg.h"
 #include "farm_minigame.h"
@@ -809,6 +811,10 @@ static void start_game(void)
 
 static void tick_cb(lv_timer_t *t)
 {
+    (void)t;
+    if (quick_panel_is_open() || recents_is_open()) {
+        return;
+    }
     if (later_fn) {
         later_ms -= TICK_MS;
         if (later_ms <= 0) {

@@ -749,10 +749,26 @@ static void present(int x0, int y0, int w, int h)
     lv_obj_invalidate_area(canvas, &a);
 }
 
+static bool system_overlay_active(void)
+{
+    if (quick_panel_is_open() || recents_is_open()) {
+        return true;
+    }
+    lv_obj_t *top = lv_layer_top();
+    uint32_t n = lv_obj_get_child_count(top);
+    for (uint32_t i = 0; i < n; i++) {
+        lv_obj_t *c = lv_obj_get_child(top, i);
+        if (!lv_obj_has_flag(c, LV_OBJ_FLAG_HIDDEN) && lv_obj_get_height(c) > UI_STATUSBAR_H + 16) {
+            return true;
+        }
+    }
+    return false;
+}
+
 // Is any LVGL object drawn over this part of the map? (absolute screen coordinates)
 static bool ui_over(const lv_area_t *a)
 {
-    if (panel || quick_panel_is_open() || recents_is_open()) {
+    if (panel || system_overlay_active()) {
         return true;
     }
     lv_obj_t *parents[3] = { map_box, lv_layer_top(), lv_layer_sys() };
@@ -3935,6 +3951,13 @@ static void console_cmd(const char *args)
 
 static void loop_cb(lv_timer_t *t)
 {
+    (void)t;
+    if (system_overlay_active()) {
+        st_last_tick_us = 0;
+        joy_vx = joy_vy = 0;
+        joy_active = false;
+        return;
+    }
     int64_t t0 = esp_timer_get_time();
     if (st_last_tick_us) {
         uint32_t gap = (uint32_t)(t0 - st_last_tick_us);
@@ -4144,10 +4167,12 @@ static void farm_tick(void)
         return;
     }
     time_step();
-    refresh_plots(false);
-    hud_refresh();
-    light_refresh();
-    weather_check();
+    if (!system_overlay_active()) {
+        refresh_plots(false);
+        hud_refresh();
+        light_refresh();
+        weather_check();
+    }
     if (--save_countdown <= 0) {
         save_countdown = SAVE_EVERY_S;
         if (dirty) {
