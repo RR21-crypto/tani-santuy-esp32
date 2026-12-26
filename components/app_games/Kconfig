@@ -1,0 +1,5 @@
+config ANNA_APP_GAMES
+    bool "Enable Games app (Tani Santuy)"
+    default y
+    help
+        Mini-games launcher and Tani Santuy farming game.
