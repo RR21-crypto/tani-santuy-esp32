@@ -19,3 +19,9 @@ void gestures_create(void);
  * @brief Also watch an input device that was added later
  */
 void gestures_watch(lv_indev_t *indev);
+
+/**
+ * @brief Restrict bottom/side edge gestures during fullscreen games so gameplay touches do not
+ *        accidentally exit the game. Top edge (Control Center) stays active.
+ */
+void gestures_set_game_mode(bool on);

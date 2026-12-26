@@ -39,6 +39,7 @@
 #include "services/time_svc.h"
 #include "services/weather_svc.h"
 #include "services/wifi_svc.h"
+#include "ui/gestures.h"
 #include "ui/quick_panel.h"
 #include "ui/recents.h"
 #include "ui/ui_common.h"
@@ -4036,6 +4037,7 @@ static void farm_create(lv_obj_t *parent, game_exit_cb_t on_exit)
         lv_obj_center(l);
         return;
     }
+    gestures_set_game_mode(true);
     load();
     catch_up();
     nvs_handle_t h;
@@ -4117,6 +4119,7 @@ static void farm_create(lv_obj_t *parent, game_exit_cb_t on_exit)
 
 static void farm_destroy(void)
 {
+    gestures_set_game_mode(false);
     dev_console_unregister("farm");
     if (loop_timer) {
         lv_timer_delete(loop_timer);
